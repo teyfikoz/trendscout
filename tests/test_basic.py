@@ -6,7 +6,7 @@ import pytest
 
 def test_version():
     import trendscout
-    assert trendscout.__version__ == "1.2.0"
+    assert trendscout.__version__ == "1.3.0"
 
 
 def test_all_exports():
