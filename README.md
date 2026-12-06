@@ -46,6 +46,37 @@ print(velocity)
 | **Sentiment Analysis** | TextBlob + domain-aware lexicons (financial, tech, social) |
 | **Multi-topic Analysis** | Compare topics side-by-side in a ranked DataFrame |
 | **DataFrame Batch** | Bulk sentiment analysis on any text DataFrame |
+| **🤖 ML Trend Classifier** | GBM classifies trends as rising/peak/declining — accuracy 93.1%, lazy-loaded from HuggingFace Hub |
+
+## 🤖 ML Trend Lifecycle Classifier (v1.3.0)
+
+GBM classifier trained on 50K trend signals. Classifies any trend as `rising`, `peak`, or `declining`
+based on velocity, age, mentions, sentiment, and source diversity.
+
+```python
+from trendscout.ml_model import TrendPhaseModelLoader
+
+loader = TrendPhaseModelLoader()
+
+result = loader.predict(
+    velocity=85.0,         # mentions/hour growth
+    age_hours=12.0,        # hours since first detected
+    mentions_count=5000,
+    sentiment=0.6,
+    source_diversity=12,
+    has_news_anchor=True,
+)
+print(result)
+# {'phase': 'rising', 'confidence': 0.912, 'source': 'ml_onnx',
+#  'probabilities': {'rising': 0.912, 'peak': 0.065, 'declining': 0.023}}
+```
+
+**Model details:**
+- Features: velocity, age_hours, mentions_count, sentiment, source_diversity, has_news_anchor
+- Algorithm: GradientBoostingClassifier (sklearn → ONNX)
+- Accuracy: **93.1%** | 3 classes | 50K synthetic samples
+- Model: [`teyfikoz/trendscout-trend-model`](https://huggingface.co/teyfikoz/trendscout-trend-model)
+- Lazy-loaded on first call → cached at `~/.cache/trendscout/`
 
 ---
 
