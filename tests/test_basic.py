@@ -1,7 +1,6 @@
 """Tests for TrendScout v1.0.0."""
 
 import pandas as pd
-import pytest
 
 
 def test_version():
@@ -10,8 +9,11 @@ def test_version():
 
 
 def test_all_exports():
-    from trendscout import TrendScout, TrendScraper, SentimentAnalyzer, SentimentResult
-    from trendscout import TrendVelocity, VelocityResult
+    from trendscout import (
+        SentimentAnalyzer,
+        TrendScout,
+        TrendVelocity,
+    )
     assert all(cls is not None for cls in [TrendScout, SentimentAnalyzer, TrendVelocity])
 
 
@@ -122,7 +124,7 @@ def test_velocity_low_engagement():
 # ── TrendScout facade ─────────────────────────────────────────────────────────
 
 def test_trendscout_analyze_sentiment():
-    from trendscout import TrendScout, SentimentResult
+    from trendscout import SentimentResult, TrendScout
     ts = TrendScout()
     result = ts.analyze_sentiment("The market is booming with record highs!")
     assert isinstance(result, SentimentResult)
@@ -213,8 +215,9 @@ def test_hackernews_story_to_dict():
 # ── HackerNews search returns [] on network error (mocked) ───────────────────
 
 def test_hackernews_search_network_error(monkeypatch):
-    from trendscout.sources.hackernews import HackerNewsSource
     import requests
+
+    from trendscout.sources.hackernews import HackerNewsSource
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -263,8 +266,9 @@ def test_rss_parse_items_missing_fields():
 # ── RSS fetch_multiple ────────────────────────────────────────────────────────
 
 def test_rss_fetch_multiple_network_error(monkeypatch):
-    from trendscout.sources.rss import RSSFeedSource
     import requests
+
+    from trendscout.sources.rss import RSSFeedSource
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -297,8 +301,9 @@ def test_velocity_stable_status():
 # ── TrendScout get_rss_trends (mock network) ─────────────────────────────────
 
 def test_trendscout_get_rss_trends_empty(monkeypatch):
-    from trendscout import TrendScout
     import requests
+
+    from trendscout import TrendScout
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -313,8 +318,9 @@ def test_trendscout_get_rss_trends_empty(monkeypatch):
 # ── TrendScout analyze_topics ────────────────────────────────────────────────
 
 def test_trendscout_analyze_topics_mock(monkeypatch):
-    from trendscout import TrendScout
     import requests
+
+    from trendscout import TrendScout
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -330,8 +336,9 @@ def test_trendscout_analyze_topics_mock(monkeypatch):
 # ── TrendScout get_rss_trends with custom feeds ──────────────────────────────
 
 def test_trendscout_get_rss_trends_custom_feeds(monkeypatch):
-    from trendscout import TrendScout
     import requests
+
+    from trendscout import TrendScout
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -346,8 +353,9 @@ def test_trendscout_get_rss_trends_custom_feeds(monkeypatch):
 # ── TrendScout get_trend_velocity with rss source ────────────────────────────
 
 def test_trendscout_velocity_rss_source(monkeypatch):
-    from trendscout import TrendScout
     import requests
+
+    from trendscout import TrendScout
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -362,8 +370,9 @@ def test_trendscout_velocity_rss_source(monkeypatch):
 # ── HackerNews get_top_stories network error ─────────────────────────────────
 
 def test_hackernews_top_stories_network_error(monkeypatch):
-    from trendscout.sources.hackernews import HackerNewsSource
     import requests
+
+    from trendscout.sources.hackernews import HackerNewsSource
 
     def raise_exc(*args, **kwargs):
         raise requests.exceptions.ConnectionError("no network")
@@ -377,8 +386,8 @@ def test_hackernews_top_stories_network_error(monkeypatch):
 # ── HackerNews search returns items when mocked ───────────────────────────────
 
 def test_hackernews_search_mocked_response(monkeypatch):
+
     from trendscout.sources.hackernews import HackerNewsSource
-    import json
 
     mock_response = {
         "hits": [
@@ -412,10 +421,10 @@ def test_sentiment_neutral():
 # ── HackerNews get_top_stories mocked ────────────────────────────────────────
 
 def test_hackernews_top_stories_mocked(monkeypatch):
-    from trendscout.sources.hackernews import HackerNewsSource
-    import json, unittest.mock as mock
+    import unittest.mock as mock
 
-    call_count = [0]
+    from trendscout.sources.hackernews import HackerNewsSource
+
 
     top_ids = [111, 222]
     items_by_id = {
@@ -461,15 +470,16 @@ def test_trendscout_emerging_trends_exception_fallback(monkeypatch):
 # ── GitHub Trending ───────────────────────────────────────────────────────────
 
 def test_github_trending_source_import():
-    from trendscout.sources.github_trending import GitHubTrendingSource, GitHubRepo
+    from trendscout.sources.github_trending import GitHubTrendingSource
     src = GitHubTrendingSource()
     assert src is not None
 
 
 def test_github_trending_empty_on_network_failure(monkeypatch):
     """fetch() returns empty list when network is unavailable."""
-    from trendscout.sources.github_trending import GitHubTrendingSource
     import requests
+
+    from trendscout.sources.github_trending import GitHubTrendingSource
 
     def _fail(*a, **kw):
         raise requests.exceptions.ConnectionError("offline")
@@ -483,8 +493,9 @@ def test_github_trending_empty_on_network_failure(monkeypatch):
 def test_trendscout_get_github_trending_returns_dataframe(monkeypatch):
     """get_github_trending returns a DataFrame (may be empty if offline)."""
     import pandas as pd
-    from trendscout import TrendScout
     import requests
+
+    from trendscout import TrendScout
 
     def _fail(*a, **kw):
         raise requests.exceptions.ConnectionError("offline")

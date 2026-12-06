@@ -1,12 +1,10 @@
 """FastMCP server for TrendScout — exposes trend intelligence to LLM agents."""
 from __future__ import annotations
 
-from typing import Optional
-
 from mcp.server.fastmcp import FastMCP
 
 from . import TrendScout, __version__
-from .schemas import SentimentSchema, TrendResultSchema, TrendItemSchema, VelocitySchema
+from .schemas import SentimentSchema, TrendItemSchema, TrendResultSchema, VelocitySchema
 
 mcp = FastMCP(
     "TrendScout",

@@ -1,6 +1,5 @@
 """Tests for TrendScout v1.2.0 — Pydantic schemas + MCP tools."""
 from __future__ import annotations
-import pytest
 
 
 class TestPydanticSchemas:
