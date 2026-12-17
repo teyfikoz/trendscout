@@ -5,7 +5,7 @@ import pandas as pd
 
 def test_version():
     import trendscout
-    assert trendscout.__version__ == "1.3.0"
+    assert trendscout.__version__ == "1.3.1"
 
 
 def test_all_exports():

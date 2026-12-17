@@ -12,10 +12,12 @@
 
 ```bash
 pip install trendscout
+pip install "trendscout[ml]"   # optional: ONNX trend-phase classifier (onnxruntime + huggingface_hub)
 ```
 
 ## Quick Start
 
+<!-- readme-test: skip -->
 ```python
 from trendscout import TrendScout
 
@@ -53,6 +55,7 @@ print(velocity)
 GBM classifier trained on 50K trend signals. Classifies any trend as `rising`, `peak`, or `declining`
 based on velocity, age, mentions, sentiment, and source diversity.
 
+<!-- readme-test: skip -->
 ```python
 from trendscout.ml_model import TrendPhaseModelLoader
 
@@ -67,9 +70,13 @@ result = loader.predict(
     has_news_anchor=True,
 )
 print(result)
-# {'phase': 'rising', 'confidence': 0.912, 'source': 'ml_onnx',
-#  'probabilities': {'rising': 0.912, 'peak': 0.065, 'declining': 0.023}}
+# {'phase': 'rising', 'confidence': 0.923,
+#  'probabilities': {'rising': 0.923, 'peak': 0.028, 'declining': 0.049}, 'source': 'ml_onnx'}
 ```
+
+Requires the `ml` extra (`pip install "trendscout[ml]"`). Without `onnxruntime` and
+`huggingface_hub`, or if the model download fails, `predict()` falls back to a simple
+rule-based classifier and returns only `{'phase': ..., 'source': 'rule_based'}`.
 
 **Model details:**
 - Features: velocity, age_hours, mentions_count, sentiment, source_diversity, has_news_anchor
@@ -82,6 +89,7 @@ print(result)
 
 ## HackerNews Trends (Real Data)
 
+<!-- readme-test: skip -->
 ```python
 from trendscout import TrendScout
 
@@ -107,6 +115,7 @@ for story in top:
 
 ## RSS / Atom Feed Parsing
 
+<!-- readme-test: skip -->
 ```python
 ts = TrendScout()
 
@@ -130,6 +139,7 @@ custom = ts.get_rss_trends(
 
 ## Trend Velocity Scoring
 
+<!-- readme-test: skip -->
 ```python
 velocity = ts.get_trend_velocity("quantum computing")
 print(velocity)
@@ -150,6 +160,7 @@ print(velocity)
 
 ## Multi-Topic Comparison
 
+<!-- readme-test: skip -->
 ```python
 report = ts.analyze_topics(
     ["AI agents", "blockchain", "quantum computing", "WebAssembly", "Rust"],
@@ -169,22 +180,30 @@ print(report.to_string(index=False))
 ## Sentiment Analysis
 
 ```python
+from trendscout import TrendScout
+
+ts = TrendScout()
+
 # General sentiment
-result = ts.analyze_sentiment("The product launch exceeded all expectations.")
+result = ts.analyze_sentiment("The product launch was a great success.")
 print(result.label)       # positive
 print(result.intensity)   # strong
-print(result.polarity)    # 0.625
+print(result.polarity)    # 0.55
 
-# Financial domain (detects bullish/bearish signals)
-fin = ts.analyze_sentiment("Revenue surged 40% beating analyst estimates.", domain="financial")
+# Financial domain (lexicon boost for bullish/bearish words)
+fin = ts.analyze_sentiment("Record profit and strong growth beat estimates.", domain="financial")
 print(fin.market_signal)  # bullish
-print(fin.confidence)     # 0.92
+print(fin.confidence)     # 0.9333
 
-# Tech news domain
-tech = ts.analyze_sentiment("Critical vulnerability found in popular library.", domain="tech")
-print(tech.market_signal)  # bearish
-print(tech.label)          # negative
+bear = ts.analyze_sentiment("Shares plunge after weak earnings miss and layoffs warning.", domain="financial")
+print(bear.market_signal)  # bearish
+print(bear.label)          # negative
 ```
+
+Polarity comes from TextBlob's English lexicon plus a domain boost of ±0.08 per
+matched bullish/bearish word. Matching is on exact word forms (`surge`, `beat`,
+`plunge` …), so inflections such as "surged" or "beating" are not boosted, and words
+TextBlob does not know (e.g. "exceeded", "vulnerability") score 0.
 
 ### Batch DataFrame Analysis
 
@@ -208,6 +227,7 @@ print(result[['headline', 'sentiment_label', 'market_signal', 'polarity']])
 
 ## Direct Source Access
 
+<!-- readme-test: skip -->
 ```python
 from trendscout.sources.hackernews import HackerNewsSource
 from trendscout.sources.rss import RSSFeedSource
@@ -229,6 +249,7 @@ for item in items:
 
 ## Full Intelligence Pipeline
 
+<!-- readme-test: skip -->
 ```python
 from trendscout import TrendScout
 

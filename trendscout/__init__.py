@@ -3,7 +3,7 @@ TrendScout v1.3.0 — Real-time trend intelligence with HackerNews, RSS, GitHub 
 multi-domain sentiment, and ML trend lifecycle classification.
 """
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 
 from typing import Optional
 
